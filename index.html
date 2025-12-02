@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crypto & Stock Gain Calculator (High Precision)</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Configure Tailwind to use Inter font -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        'primary': '#10b981', // Emerald 500 (Green for Gains)
+                        'secondary': '#f97316', // Orange 600 (for warnings/losses)
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom styles for better aesthetics and layout */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 1.5rem;
+        }
+        .card {
+            max-width: 800px;
+            width: 100%;
+            background-color: white;
+            box-shadow: 0 15px 25px -5px rgba(0, 0, 0, 0.1), 0 5px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        /* Hide default number input arrows */
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card p-6 sm:p-8 rounded-2xl border border-gray-200">
+        <h1 class="text-3xl font-extrabold text-gray-900 mb-2">Crypto & Stock Gain Calculator</h1>
+        <p class="text-sm text-gray-500 mb-6">Optimized for high-precision asset prices (like crypto) and comprehensive portfolio projection.</p>
+
+        <!-- Main Button (Triggers both calculations) -->
+        <button onclick="calculateIncrease()"
+                class="w-full py-3 bg-primary text-white font-semibold rounded-lg hover:bg-green-600 transition duration-300 shadow-md hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 mb-6">
+            Calculate Results
+        </button>
+
+        <!-- Message/Error Box -->
+        <div id="messageBox" class="mt-4 p-3 hidden text-sm font-medium rounded-lg" role="alert"></div>
+
+
+        <!-- SECTION 1: ASSET PRICE CHANGE -->
+        <div class="mb-8 border-b pb-4">
+            <h2 class="text-xl font-bold text-gray-800 mb-4">1. Asset Price Change (High Precision)</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <!-- Increased step for high precision crypto prices -->
+                    <label for="initialValue" class="block text-sm font-medium text-gray-700 mb-1">Initial Price ($)</label>
+                    <input type="number" id="initialValue" step="0.00000001" value="0.0001" placeholder="e.g., 0.00001"
+                           class="w-full p-3 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary transition duration-150">
+                </div>
+                <div>
+                    <label for="finalValue" class="block text-sm font-medium text-gray-700 mb-1">Final Price ($)</label>
+                    <input type="number" id="finalValue" step="0.00000001" value="0.50" placeholder="e.g., 1.00"
+                           class="w-full p-3 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary transition duration-150">
+                </div>
+            </div>
+
+            <!-- Results Display for Price Change (3 columns) -->
+            <div class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+                
+                <div class="p-4 bg-gray-50 rounded-lg border border-gray-200">
+                    <p class="text-xs font-semibold uppercase text-gray-500">Multiplier (Times Increase)</p>
+                    <p id="multiplierResult" class="text-2xl font-bold text-primary mt-1">1.00x</p>
+                </div>
+
+                <div class="p-4 bg-gray-50 rounded-lg border border-gray-200">
+                    <p class="text-xs font-semibold uppercase text-gray-500">Percentage Increase</p>
+                    <p id="percentageResult" class="text-2xl font-bold text-primary mt-1">0.00%</p>
+                </div>
+                
+                <div class="p-4 bg-gray-50 rounded-lg border border-gray-200">
+                    <p class="text-xs font-semibold uppercase text-gray-500">Nominal Price Increase</p>
+                    <p id="nominalResult" class="text-2xl font-bold text-primary mt-1">$0.00</p>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- SECTION 2: PORTFOLIO INVESTMENT ANALYSIS -->
+        <div id="portfolioSection">
+            <h2 class="text-xl font-bold text-gray-800 mb-4">2. Portfolio Investment Analysis</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label for="totalInvestmentInput" class="block text-sm font-medium text-gray-700 mb-1">Total Capital Invested ($)</label>
+                    <input type="number" id="totalInvestmentInput" step="1" value="1000" placeholder="e.g., 1000"
+                           class="w-full p-3 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary transition duration-150">
+                </div>
+                <div>
+                    <label for="initialPriceAtInvestmentInput" class="block text-sm font-medium text-gray-700 mb-1">Initial Asset Price (Used for calculating units)</label>
+                    <input type="number" id="initialPriceAtInvestmentInput" step="0.00000001" value="0.0001" placeholder="e.g., 0.0001"
+                           class="w-full p-3 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary transition duration-150">
+                </div>
+            </div>
+
+            <!-- Results Display for Portfolio (3 columns + Units) -->
+            <div class="mt-6 space-y-3">
+                 <div class="p-4 bg-indigo-50 rounded-lg border border-indigo-200">
+                    <p class="text-xs font-semibold uppercase text-indigo-700">Units / Shares Purchased</p>
+                    <p id="unitsPurchasedResult" class="text-2xl font-bold text-indigo-900 mt-1">0 Units</p>
+                </div>
+                
+                <!-- Financial Results in a 3-column grid -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="p-4 bg-gray-50 rounded-lg border border-gray-200">
+                        <p class="text-xs font-semibold uppercase text-gray-500">Final Portfolio Value</p>
+                        <p id="portfolioValueResult" class="text-2xl font-bold text-primary mt-1">$0.00</p>
+                    </div>
+                    
+                    <div class="p-4 bg-gray-50 rounded-lg border border-gray-200">
+                        <p class="text-xs font-semibold uppercase text-gray-500">Total Profit / Loss</p>
+                        <p id="totalProfitResult" class="text-2xl font-bold text-primary mt-1">$0.00</p>
+                    </div>
+                    
+                    <div class="p-4 bg-gray-50 rounded-lg border border-gray-200">
+                        <p class="text-xs font-semibold uppercase text-gray-500">ROI Multiplier (Times Capital Grew)</p>
+                        <p id="roiMultiplierResult" class="text-2xl font-bold text-primary mt-1">1.00x</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Global formatter for currency - adjusted for crypto precision (up to 8 decimal places)
+        const currencyFormatter = new Intl.NumberFormat('en-US', {
+            style: 'currency',
+            currency: 'USD',
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 8, 
+        });
+
+        // Global formatter for percentage
+        const percentFormatter = new Intl.NumberFormat('en-US', {
+            style: 'percent',
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 4, 
+        });
+        
+        // Formatter for large unit and multiplier numbers (no currency symbol)
+        const unitFormatter = new Intl.NumberFormat('en-US', {
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 8,
+        });
+
+        const multiplierFormatter = new Intl.NumberFormat('en-US', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 4,
+        });
+
+
+        // --- Element Selectors ---
+        // Section 1
+        const initialValueInput = document.getElementById('initialValue');
+        const finalValueInput = document.getElementById('finalValue');
+        const nominalResultElement = document.getElementById('nominalResult');
+        const percentageResultElement = document.getElementById('percentageResult');
+        const multiplierResultElement = document.getElementById('multiplierResult'); 
+
+        // Section 2
+        const totalInvestmentInput = document.getElementById('totalInvestmentInput');
+        const initialPriceAtInvestmentInput = document.getElementById('initialPriceAtInvestmentInput');
+        const unitsPurchasedResult = document.getElementById('unitsPurchasedResult');
+        const portfolioValueResult = document.getElementById('portfolioValueResult');
+        const totalProfitResult = document.getElementById('totalProfitResult');
+        const roiMultiplierResult = document.getElementById('roiMultiplierResult'); // New ROI Multiplier
+
+        // Utility
+        const messageBox = document.getElementById('messageBox');
+        
+        /**
+         * Hides the message box.
+         */
+        function hideMessage() {
+            messageBox.classList.add('hidden');
+        }
+
+        /**
+         * Displays a message or error in the message box.
+         */
+        function showMessage(text, isError = false) {
+            messageBox.textContent = text;
+            messageBox.classList.remove('hidden', 'bg-red-100', 'text-red-800', 'bg-yellow-100', 'text-yellow-800');
+            if (isError) {
+                messageBox.classList.add('bg-red-100', 'text-red-800', 'border', 'border-red-400');
+            } else {
+                messageBox.classList.add('bg-yellow-100', 'text-yellow-800', 'border', 'border-yellow-400');
+            }
+        }
+
+        /**
+         * Clears the results display for both sections.
+         */
+        function clearResults() {
+            // Price Change
+            nominalResultElement.textContent = currencyFormatter.format(0);
+            percentageResultElement.textContent = percentFormatter.format(0);
+            multiplierResultElement.textContent = '1.00x';
+            
+            // Portfolio
+            unitsPurchasedResult.textContent = '0 Units';
+            portfolioValueResult.textContent = currencyFormatter.format(0);
+            totalProfitResult.textContent = currencyFormatter.format(0);
+            roiMultiplierResult.textContent = '1.00x'; // Clear new result
+
+            // Reset colors for all result elements
+            const allResults = [nominalResultElement, percentageResultElement, multiplierResultElement, portfolioValueResult, totalProfitResult, roiMultiplierResult];
+            allResults.forEach(el => el.classList.remove('text-primary', 'text-secondary', 'text-gray-900'));
+        }
+
+        /**
+         * Applies appropriate color classes based on the profit/loss value.
+         */
+        function applyColor(element, value) {
+            element.classList.remove('text-primary', 'text-secondary', 'text-gray-900');
+            if (value > 0) {
+                element.classList.add('text-primary'); // Green for gain
+            } else if (value < 0) {
+                element.classList.add('text-secondary'); // Orange for loss
+            } else {
+                element.classList.add('text-gray-900'); // Neutral for zero change
+            }
+        }
+
+        /**
+         * Calculates the total portfolio value and profit based on the percentage gain.
+         */
+        function calculatePortfolio(percentageGainDecimal) {
+            const totalInvestment = parseFloat(totalInvestmentInput.value);
+            const initialPriceAtInvestment = parseFloat(initialPriceAtInvestmentInput.value);
+
+            if (isNaN(totalInvestment) || isNaN(initialPriceAtInvestment) || totalInvestment < 0 || initialPriceAtInvestment <= 0) {
+                showMessage("Please ensure Total Capital is non-negative and Initial Asset Price (for unit calculation) is positive for portfolio analysis.", true);
+                unitsPurchasedResult.textContent = '0 Units';
+                portfolioValueResult.textContent = currencyFormatter.format(0);
+                totalProfitResult.textContent = currencyFormatter.format(0);
+                roiMultiplierResult.textContent = '1.00x';
+                return;
+            }
+
+            // 1. Calculate Units Purchased
+            const units = totalInvestment / initialPriceAtInvestment;
+            unitsPurchasedResult.textContent = `${unitFormatter.format(units)} Units`;
+
+            // 2. Calculate Final Portfolio Value
+            // multiplier is 1 + percentageGainDecimal (e.g., 4900% gain = 49 + 1 = 50x multiplier)
+            const multiplier = 1 + percentageGainDecimal;
+            const finalPortfolioValue = totalInvestment * multiplier;
+            
+            // 3. Calculate Total Profit/Loss
+            const totalProfit = finalPortfolioValue - totalInvestment;
+
+            // 4. Calculate ROI Multiplier
+            const roiMultiplier = finalPortfolioValue / totalInvestment; // Should equal the asset multiplier
+
+            // 5. Display Results and apply colors
+            portfolioValueResult.textContent = currencyFormatter.format(finalPortfolioValue);
+            totalProfitResult.textContent = currencyFormatter.format(totalProfit);
+            roiMultiplierResult.textContent = `${multiplierFormatter.format(roiMultiplier)}x`;
+
+            applyColor(portfolioValueResult, totalProfit);
+            applyColor(totalProfitResult, totalProfit);
+            applyColor(roiMultiplierResult, totalProfit); // Use profit/loss for color consistency
+        }
+
+
+        /**
+         * Performs the asset increase calculation and then triggers the portfolio calculation.
+         */
+        function calculateIncrease() {
+            hideMessage();
+            clearResults();
+
+            const initialValue = parseFloat(initialValueInput.value);
+            const finalValue = parseFloat(finalValueInput.value);
+
+            // --- Section 1: Asset Price Validation & Calculation ---
+            if (isNaN(initialValue) || isNaN(finalValue) || initialValue < 0 || finalValue < 0) {
+                showMessage("Please enter valid, non-negative numeric values for Initial and Final Prices.", true);
+                return;
+            }
+
+            const nominalIncrease = finalValue - initialValue;
+            let percentageIncreaseDecimal = 0;
+            let multiplier = 0;
+
+            if (initialValue === 0) {
+                if (finalValue > 0) {
+                    showMessage("Initial price is zero. Multiplier and percentage are mathematically infinite. Portfolio projection may not be accurate.", false);
+                    nominalResultElement.textContent = currencyFormatter.format(nominalIncrease);
+                    percentageResultElement.textContent = '∞%';
+                    multiplierResultElement.textContent = '∞x';
+                    calculatePortfolio(0); 
+                    return; 
+                } else { // 0 to 0
+                    showMessage("Both initial and final prices are zero. No change.", false);
+                    applyColor(nominalResultElement, 0);
+                    applyColor(percentageResultElement, 0);
+                    applyColor(multiplierResultElement, 0);
+                    multiplierResultElement.textContent = '1.00x';
+                    calculatePortfolio(0); 
+                    return;
+                }
+            } else {
+                percentageIncreaseDecimal = nominalIncrease / initialValue;
+                multiplier = finalValue / initialValue;
+            }
+
+            // 1. Display Price Change Results
+            nominalResultElement.textContent = currencyFormatter.format(nominalIncrease);
+            percentageResultElement.textContent = percentFormatter.format(percentageIncreaseDecimal);
+            multiplierResultElement.textContent = `${multiplierFormatter.format(multiplier)}x`;
+
+            // Apply colors for Section 1
+            applyColor(nominalResultElement, nominalIncrease);
+            applyColor(percentageResultElement, nominalIncrease);
+            applyColor(multiplierResultElement, nominalIncrease);
+
+            // --- Section 2: Portfolio Analysis ---
+            calculatePortfolio(percentageIncreaseDecimal);
+        }
+
+        // Run calculation once on load with default values
+        document.addEventListener('DOMContentLoaded', calculateIncrease);
+    </script>
+
+</body>
+</html>
+
